@@ -13,7 +13,7 @@
         "changelog": "首个版本：豆瓣为主源 + TMDB 补全；豆瓣 App 扫码登录；配置导出导入；配置页三页签改版。",
         "targetAbi": "4.10.0.0",
         "sourceUrl": "https://gitee.com/sqb_whu/emby-douban-plugin/releases/download/v1.0.0/metashark_emby_1.0.0.zip",
-        "checksum": "02981e60004cba2c6b599b8b069b09cf",
+        "checksum": "8a52129d4d5429a91828394b0d27944c",
         "timestamp": "2026-12-12T00:00:00Z",
         "repositoryName": "https://gitee.com/sqb_whu/emby-douban-plugin"
       }
