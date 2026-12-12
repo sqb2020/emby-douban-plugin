@@ -1,4 +1,4 @@
-# MetaShark → Emby 适配：插件重写方案与实施记录
+# jellyfin-plugin-metashark → Emby 豆瓣元数据插件：适配方案与实施记录
 
 > 目标：把 `jellyfin-plugin-metashark`（豆瓣为主 + TMDB 补全）改编为可在 **Emby 4.9** 上运行的豆瓣元数据插件。
 > 参考实现：同工作区的 `jellyfin-plugin-bangumi`（同一作者已验证的 Jellyfin + Emby 双端插件结构）。
@@ -12,7 +12,7 @@
 | 运行时 | net6.0（本机仅装 .NET 6.0.428 SDK，与 bangumi 的 Emby 工程一致） |
 | 工程结构 | **同仓库双工程**（bangumi 同款）：共享 `Api/` `Model/` `Core/`（除 `NameParser`）源码，`Providers/` 各写一份 |
 | 命名空间 | 两个工程统一用 `Jellyfin.Plugin.MetaShark`（bangumi 已验证：Emby 工程 `RootNamespace=Jellyfin.Plugin.Bangumi`），共享代码零改动 |
-| 程序集名 | `Emby.Plugin.MetaShark`（Emby 按程序集名加载插件），GUID `3E0B7A42-9C15-4F8D-A6B2-71D9C4E85F30` |
+| 程序集名 | `Emby.Plugin.DoubanPlugin`（Emby 按程序集名加载插件），GUID `3E0B7A42-9C15-4F8D-A6B2-71D9C4E85F30` |
 | 功能范围 | 完整对齐 metashark：豆瓣为主源 + TMDB 补全剧集/分级/系列 + 动漫命名解析 + 图片代理 + 防封禁 + 自动合集 |
 
 ## 2. 实测得出的 Jellyfin ↔ Emby API 差异
@@ -23,7 +23,7 @@
 
 | # | Jellyfin 侧 | Emby 4.9 侧 | 改造动作 |
 | --- | --- | --- | --- |
-| A1 | `IPluginServiceRegistrator`（`MediaBrowser.Controller.Plugins`） | **不存在**，全部 NuGet 程序集里连 `IServiceCollection` 字符串都没有 | 删除 `ServiceRegistrator.cs`；Provider 构造函数只注入 **Emby 原生接口**，插件自有 API 客户端改由进程级单例提供（`MetaSharkApiProvider`） |
+| A1 | `IPluginServiceRegistrator`（`MediaBrowser.Controller.Plugins`） | **不存在**，全部 NuGet 程序集里连 `IServiceCollection` 字符串都没有 | 删除 `ServiceRegistrator.cs`；Provider 构造函数只注入 **Emby 原生接口**，插件自有 API 客户端改由进程级单例提供（`DoubanPluginApiProvider`） |
 | A2 | `IScheduledTask.ExecuteAsync(IProgress<double>, CancellationToken)` | `IScheduledTask.Execute(CancellationToken, IProgress<double>)` | 两个定时任务重写签名；`TaskTriggerInfo.Type` 在 Emby 是 `string` 而非枚举 |
 | A3 | `IExternalId.Type` + 无 `UrlFormatString` | **无 `Type`**，且 `UrlFormatString` 是抽象成员 | 作品与人物拆成两个 `IExternalId`：`DoubanID` / `DoubanPersonID`，各自 `UrlFormatString` |
 | A4 | `IExternalUrlProvider` | **不存在** | 删除该类，外链改由 `UrlFormatString` 生成 |
@@ -42,7 +42,7 @@
 | A17 | Jellyfin 命名库 `VideoResolver.CleanDateTime(name, options)`、`TryCleanString`、`EpisodePathParser`、`SeasonPathParser.Parse(path, parent, x, y)` | Emby 4.9：`CleanDateTimeParser.Clean`、`CleanStringParser.Clean`、`EpisodeResolver.Resolve`、`SeasonPathParser` 需注入 `IFileSystem` | `Core/NameParser.cs` **拆为平台专属**，Emby 侧另写；季目录解析改用本地 `SeasonFolderParser`（不依赖 `IFileSystem`） |
 | A18 | `Series.DisplayOrder` 为 `string` | Emby 为枚举 `SeriesDisplayOrder`（Absolute/Aired/Dvd） | 新增 `ToTmdbDisplayOrder()` 映射为 TMDB 的 `absolute`/`originalAirDate`/`dvd` |
 | A19 | `Movie.ProviderIds` 为 `Dictionary<string,string>` | 为 `ProviderIdDictionary` | 初始化改为 `new ProviderIdDictionary { ... }` |
-| A20 | `IScheduledTask` 无需 `IDirectoryService` | `MetadataRefreshOptions` 必须给 `IDirectoryService` 或 `IFileSystem` | 自实现 `MetaSharkDirectoryService`（基于 `System.IO`），避免依赖宿主注入 |
+| A20 | `IScheduledTask` 无需 `IDirectoryService` | `MetadataRefreshOptions` 必须给 `IDirectoryService` 或 `IFileSystem` | 自实现 `DoubanPluginDirectoryService`（基于 `System.IO`），避免依赖宿主注入 |
 
 ### 2.2 行为级（能编译但会出 bug）
 
@@ -52,7 +52,7 @@
 | B2 | `IServerApplicationHost.GetLocalApiUrl(host, scheme, port)` 不存在 | 只有 `GetLocalApiUrl(host)`；图片代理基址改为「配置对外地址 → 服务器本地地址」两级回落 |
 | B3 | 插件 GUID | 换新 GUID（避开旧 `Emby.Plugins.Douban` 的 `ce69a5ea-...`） |
 | B4 | Emby 配置页前端 API | metashark 的配置页本就使用 `emby-*` 组件与 `ApiClient.getPluginConfiguration/updatePluginConfiguration`，**仅需**换 GUID 与登录检测路由 |
-| B5 | Emby 路由机制 | 改用 Emby 自带的 `MediaBrowser.Model.Services`（ServiceStack 兼容）路由：`/emby/Plugins/MetaShark/Image`、`/emby/Plugins/MetaShark/DoubanCheckLogin` |
+| B5 | Emby 路由机制 | 改用 Emby 自带的 `MediaBrowser.Model.Services`（ServiceStack 兼容）路由：`/emby/Plugins/DoubanPlugin/Image`、`/emby/Plugins/DoubanPlugin/DoubanCheckLogin` |
 | B6 | 定时任务的 `ItemUpdateType` | Emby 无 `MetadataUpdate`，改用 `MetadataEdit` |
 
 ## 3. 总体架构
@@ -64,11 +64,11 @@ jellyfin-plugin-metashark-main/
 │   ├─ Core/（除 NameParser.cs）        # ← 与 Emby 工程【共享源码】
 │   ├─ Providers/                       # ← Jellyfin 专属实现
 │   └─ Configuration/configPage.html    # ← Jellyfin 专属
-└─ Emby.Plugin.MetaShark/               # ★ 新增：Emby 工程（net6.0）
-    ├─ Emby.Plugin.MetaShark.csproj
+└─ Emby.Plugin.DoubanPlugin/               # ★ 新增：Emby 工程（net6.0）
+    ├─ Emby.Plugin.DoubanPlugin.csproj
     ├─ Plugin.cs / BoxSetManager.cs
-    ├─ Api/（MetaSharkApiProvider.cs 专属，其余链接共享）
-    ├─ Core/（NameParser.cs、SeasonFolderParser.cs、MetaSharkDirectoryService.cs 专属）
+    ├─ Api/（DoubanPluginApiProvider.cs 专属，其余链接共享）
+    ├─ Core/（NameParser.cs、SeasonFolderParser.cs、DoubanPluginDirectoryService.cs 专属）
     ├─ Model/（链接共享）
     ├─ Providers/                       # Emby 专属重写
     ├─ Configuration/                   # Emby 版配置页
@@ -98,7 +98,7 @@ metashark 的 `Api/`（豆瓣抓取、防封禁、TMDB、OMDb、IMDb）+ `Model/
 Emby 4.9 没有插件服务注册接口。因此：
 
 * Provider 构造函数**只依赖 Emby 原生接口**（`IHttpClient`、`ILoggerFactory`、`ILibraryManager`）；
-* 插件自有客户端（`DoubanApi`/`TmdbApi`/`OmdbApi`/`ImdbApi`）由 `MetaSharkApiProvider` 以**进程级单例**提供——既避开宿主实例化方式不确定的风险，也避免每个 Provider 各建一份豆瓣客户端导致重复登录校验与限流器分裂；
+* 插件自有客户端（`DoubanApi`/`TmdbApi`/`OmdbApi`/`ImdbApi`）由 `DoubanPluginApiProvider` 以**进程级单例**提供——既避开宿主实例化方式不确定的风险，也避免每个 Provider 各建一份豆瓣客户端导致重复登录校验与限流器分裂；
 * 定时任务需要的 `IDirectoryService` 自行实现，不依赖宿主注入 `IFileSystem`；
 * 启动钩子用 Emby 原生的 `IServerEntryPoint`。
 
@@ -111,7 +111,7 @@ Emby 4.9 没有插件服务注册接口。因此：
 | Emby 工程 Debug 构建 | 通过 |
 | Emby 工程 Release 构建 | **0 错误 0 警告**（ILRepack 合并 TMDbLib/AngleSharp/RateLimiter/AnitomySharp/Newtonsoft.Json） |
 | 产物依赖 | 仅引用宿主提供的 `MediaBrowser.Controller/Model/Common`、`Emby.Naming` 与 BCL |
-| 安装包 | `Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.dll`（约 860 KB，依赖已 ILRepack 合并） |
+| 安装包 | `Emby.Plugin.DoubanPlugin/Emby.Plugin.DoubanPlugin.dll`（约 860 KB，依赖已 ILRepack 合并） |
 | 配置页 | 已作为嵌入资源打包（`Jellyfin.Plugin.MetaShark.Configuration.configPage.html`） |
 | Jellyfin 工程 | **未受破坏**：共享层仅做等价替换 + `#if !EMBY` 包裹；本机因缺 .NET 9 SDK 无法编译（NETSDK1045），属环境限制而非代码问题 |
 
@@ -142,11 +142,11 @@ Emby 4.9 没有插件服务注册接口。因此：
 
 ## 6. 交付物
 
-1. `Emby.Plugin.MetaShark/` 完整 Emby 工程（`dotnet build -c Release` 通过）；
-2. `Emby.Plugin.MetaShark/artifacts/emby-douban-plugin_1.0.0.zip` —— 压缩包内只有 `Emby.Plugin.MetaShark.dll`，可直接解压到 Emby 的 `plugins/` 目录；
-3. `Emby.Plugin.MetaShark/artifacts/manifest.json` —— Emby 插件仓库格式的清单；
+1. `Emby.Plugin.DoubanPlugin/` 完整 Emby 工程（`dotnet build -c Release` 通过）；
+2. `Emby.Plugin.DoubanPlugin/artifacts/emby-douban-plugin_1.0.0.zip` —— 压缩包内只有 `Emby.Plugin.DoubanPlugin.dll`，可直接解压到 Emby 的 `plugins/` 目录；
+3. `Emby.Plugin.DoubanPlugin/artifacts/manifest.json` —— Emby 插件仓库格式的清单；
 4. `.github/workflows/publish-emby.yaml` —— 打 `v-emby-*` tag 自动构建发布；
-5. `Emby.Plugin.MetaShark/README.md` —— 安装、配置与差异说明；
+5. `Emby.Plugin.DoubanPlugin/README.md` —— 安装、配置与差异说明；
 6. 本文档。
 ## 7. Emby 4.10 真机联调结论（本次新增）
 
@@ -194,7 +194,7 @@ Emby 4.10 的插件配置页不再是 Jellyfin 那种整页 HTML 文档，而是
 ### 8.1 图片代理路由必须是 Emby 的路径，且需匿名访问
 
 metashark 的图片代理地址写死在 `BaseProvider` 里（`/plugin/metashark/proxy/image/?url=...`，Jellyfin 路由），
-直接照搬到 Emby 会 404——Emby 上对应的是 `/emby/Plugins/MetaShark/Image?url=...`。
+直接照搬到 Emby 会 404——Emby 上对应的是 `/emby/Plugins/DoubanPlugin/Image?url=...`。
 
 同时，Emby 自带的图片下载器在保存远程图片时**不带访问令牌**，所以该服务必须标注 `[Unauthenticated]`，
 否则会得到 401，表现为「图片条目已记录但文件没落库」。
@@ -241,9 +241,9 @@ Emby 端新增回退：若解析出的剧集目录名形如季目录，则改用
 
 - `Api/DoubanQrLoginSession.cs`：独立 CookieContainer 的扫码会话（不复用抓取层的 Cookie 容器，避免被配置刷新清空）；
 - `Controllers/DoubanQrLoginController.cs`：三个路由
-  - `GET /emby/Plugins/MetaShark/DoubanQrLogin` 创建会话；
-  - `GET /emby/Plugins/MetaShark/DoubanQrLoginStatus?SessionId=` 轮询（前端 2.5s 一次）；
-  - `GET /emby/Plugins/MetaShark/DoubanQrImage?SessionId=` 代理下发二维码（需 `[Unauthenticated]`，`<img>` 不带令牌）；
+  - `GET /emby/Plugins/DoubanPlugin/DoubanQrLogin` 创建会话；
+  - `GET /emby/Plugins/DoubanPlugin/DoubanQrLoginStatus?SessionId=` 轮询（前端 2.5s 一次）；
+  - `GET /emby/Plugins/DoubanPlugin/DoubanQrImage?SessionId=` 代理下发二维码（需 `[Unauthenticated]`，`<img>` 不带令牌）；
 - 登录成功后把会话 Cookie（`name=value; ...`）写入插件配置并调用 `DoubanApi.RefreshCookie()` 让抓取层立即生效。
 
 ### 9.4 顺带修复的前端差异

@@ -14,10 +14,10 @@ jobs:
           dotnet-version: '6.0.x'
       - name: Build
         run: |
-          dotnet build Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.csproj -c Release -p:Version=${GITHUB_REF_NAME#v}
-          mkdir -p artifacts/Emby.Plugin.MetaShark
-          cp Emby.Plugin.MetaShark/bin/Release/net6.0/Emby.Plugin.MetaShark.dll artifacts/Emby.Plugin.MetaShark/
-          cd artifacts && zip -r ../emby-douban-plugin.zip Emby.Plugin.MetaShark
+          dotnet build Emby.Plugin.DoubanPlugin/Emby.Plugin.DoubanPlugin.csproj -c Release -p:Version=${GITHUB_REF_NAME#v}
+          mkdir -p artifacts/Emby.Plugin.DoubanPlugin
+          cp Emby.Plugin.DoubanPlugin/bin/Release/net6.0/Emby.Plugin.DoubanPlugin.dll artifacts/Emby.Plugin.DoubanPlugin/
+          cd artifacts && zip -r ../emby-douban-plugin.zip Emby.Plugin.DoubanPlugin
       - uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}

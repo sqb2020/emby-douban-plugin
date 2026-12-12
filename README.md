@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | 1 | **DI 适配** | Emby 4.10 用 SimpleInjector，不做接口的隐式注册。原插件构造函数依赖 `ILoggerFactory` 会被直接拒绝创建。改用 Emby 的 `ILogManager` 加自写适配器桥接成 `Microsoft.Extensions.Logging` |
 | 2 | **配置页重写** | Emby 4.10 的插件配置页是「HTML 片段 + 独立 JS 控制器」双资源机制，不能沿用 Jellyfin 的整页文档 |
-| 3 | **图片代理路由** | 代理地址改为 Emby 的 `/emby/Plugins/MetaShark/Image`，并标注 `[Unauthenticated]`（Emby 下载图片时不带令牌） |
+| 3 | **图片代理路由** | 代理地址改为 Emby 的 `/emby/Plugins/DoubanPlugin/Image`，并标注 `[Unauthenticated]`（Emby 下载图片时不带令牌） |
 | 4 | **前端 API 差异** | Emby 的 `ApiClient.ajax` 返回 Response 对象而非 JSON，且 ServiceStack 字段为 PascalCase，均已适配 |
 | 5 | **命名库差异** | Emby 4.9 的命名库 API 与 Jellyfin 不同，`NameParser` 按 Emby 重写，季目录解析改为自实现 |
 | 6 | **扫码登录**（新） | 走豆瓣 `/j/mobile/login/qrlogin_code` 与 `qrlogin_status` 接口，服务端代登录并自动写入 Cookie |
@@ -39,13 +39,14 @@
 | 10 | **合集分组方式** | Emby 无 `CollectionName` 字段，改按 TMDB 合集 ID 分组 |
 | 11 | **自包含** | 抓取层、模型、工具内联进本仓库，不再跨工程链接上游 Jellyfin 工程 |
 | 12 | **品牌更名** | 插件显示名、配置页、导出文件名与导出内容统一为「豆瓣元数据插件 / emby-douban-plugin」；插件启动时自动把旧媒体库里保存的下载器名称（MetaShark）迁移为新名称，升级后无需重新勾选 |
+| 13 | **全量改名** | 程序集与 dll 改为 `Emby.Plugin.DoubanPlugin`、API 路由改为 `/emby/Plugins/DoubanPlugin/*`、ProviderId 改为 `DoubanPluginID`、计划任务 Key 改为 `DoubanPlugin*`。**这是破坏性升级**：旧插件 dll 需删除，媒体库需重新添加并重新刮削（旧图片代理链接会失效） |
 
 ## 安装
 
 > **Emby 4.10 没有「添加第三方插件仓库」的功能**（那是 Jellyfin 的仓库机制），本插件需要手动安装。
 
-1. 从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `emby-douban-plugin_1.0.0.zip`（压缩包内只有 `Emby.Plugin.MetaShark.dll`）；
-2. 把 `Emby.Plugin.MetaShark.dll` 复制到 Emby 的插件目录 `<Emby 数据目录>/plugins/`
+1. 从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `emby-douban-plugin_1.0.0.zip`（压缩包内只有 `Emby.Plugin.DoubanPlugin.dll`）；
+2. 把 `Emby.Plugin.DoubanPlugin.dll` 复制到 Emby 的插件目录 `<Emby 数据目录>/plugins/`
    （Windows 默认 `%ProgramData%\Emby Server\plugins\`）；
 3. 重启 Emby；
 4. `控制台 -> 插件` 确认 **豆瓣元数据插件** 为 Active；
@@ -54,7 +55,7 @@
 > 仓库根目录的 `manifest.json` 是 Jellyfin 仓库格式的插件元信息（名称、版本、下载地址、校验和），
 > Emby 不会读取它，仅供第三方工具或自行部署仓库时使用。
 
-> 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已通过 ILRepack 合并进 dll），无需拷贝宿主程序集。
+> 安装包内只有 `Emby.Plugin.DoubanPlugin.dll`（依赖已通过 ILRepack 合并进 dll），无需拷贝宿主程序集。
 
 ## 使用
 
@@ -79,13 +80,13 @@
 ./build.ps1
 ```
 
-产物在 `artifacts/emby-douban-plugin_<版本>.zip`，压缩包内只有 `Emby.Plugin.MetaShark.dll`。
+产物在 `artifacts/emby-douban-plugin_<版本>.zip`，压缩包内只有 `Emby.Plugin.DoubanPlugin.dll`。
 
 ## 目录结构
 
 ```
 emby-douban-plugin/
-├─ Emby.Plugin.MetaShark/     # 插件工程（net6.0）
+├─ Emby.Plugin.DoubanPlugin/     # 插件工程（net6.0）
 │  ├─ Api/                     # 豆瓣 / TMDB / 扫码登录客户端
 │  ├─ Model/                   # 数据模型
 │  ├─ Core/                    # 文件名解析、通用工具
