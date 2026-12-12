@@ -18,5 +18,5 @@ artifacts/
 Thumbs.db
 .DS_Store
 
-# 早期占位文件（已并入 metashark.js）
+# 早期占位文件（已并入 douban.js）
 Emby.Plugin.MetaShark/Configuration/configPage.js
