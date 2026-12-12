@@ -746,7 +746,7 @@ namespace Emby.Plugin.MetaShark.Providers
 
         protected void Log(string? message, params object?[] args)
         {
-            this._logger.LogInformation($"[MetaShark] {message}", args);
+            this._logger.LogInformation($"[豆瓣元数据插件] {message}", args);
         }
 
         /// <summary>

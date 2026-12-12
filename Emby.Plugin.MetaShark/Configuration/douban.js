@@ -41,15 +41,20 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
 
     // ---------- Cookie 展示区 ----------
 
-    function setLoginBadge(page, logged, name) {
+    // 登录状态只在这里展示一次（Cookie 标题右侧的徽标）
+    // state: 'logged' 已登录 / 'guest' 未登录 / 'error' 检查失败
+    function setLoginBadge(page, state, name) {
         var badge = page.querySelector('#doubanLoginBadge');
         if (!badge) {
             return;
         }
 
-        if (logged) {
+        if (state === 'logged') {
             badge.textContent = '已登录' + (name ? '：' + name : '');
             badge.style.color = '#4caf50';
+        } else if (state === 'error') {
+            badge.textContent = '检查失败';
+            badge.style.color = '#e6a23c';
         } else {
             badge.textContent = '未登录';
             badge.style.color = '#999';
@@ -92,39 +97,18 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
     // ---------- 登录状态 ----------
 
     function checkDoubanLogin(page) {
-        var msg = page.querySelector('#login_msg');
-        if (msg) {
-            msg.style.display = 'none';
-        }
-
         apiGetJson(ApiClient.getUrl('Plugins/MetaShark/DoubanCheckLogin')).then(function (resp) {
 
             var code = pickField(resp, 'Code');
             var name = pickField(resp, 'Msg');
 
             if (Number(code) === 1) {
-                if (msg) {
-                    msg.style.color = 'green';
-                    msg.textContent = (name ? name + ' ' : '') + '(已生效)';
-                    msg.style.display = '';
-                }
-
-                setLoginBadge(page, true, name);
+                setLoginBadge(page, 'logged', name);
             } else {
-                if (msg) {
-                    msg.style.color = 'red';
-                    msg.textContent = '(已失效)';
-                    msg.style.display = '';
-                }
-
-                setLoginBadge(page, false, '');
+                setLoginBadge(page, 'guest', '');
             }
         }, function () {
-            if (msg) {
-                msg.style.color = 'red';
-                msg.textContent = '(检查失败)';
-                msg.style.display = '';
-            }
+            setLoginBadge(page, 'error', '');
         });
     }
 
@@ -222,7 +206,9 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
     function exportConfig() {
         ApiClient.getPluginConfiguration(pluginUniqueId).then(function (config) {
             var payload = {
-                plugin: 'Emby.Plugin.MetaShark',
+                plugin: 'emby-douban-plugin',
+                pluginName: '豆瓣元数据插件',
+                pluginId: pluginUniqueId,
                 version: config.Version || '',
                 exportedAt: new Date().toISOString(),
                 config: {
@@ -252,7 +238,7 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
             var link = document.createElement('a');
             var stamp = new Date().toISOString().slice(0, 10);
             link.href = url;
-            link.download = 'metashark-emby-config-' + stamp + '.json';
+            link.download = 'emby-douban-plugin-config-' + stamp + '.json';
             document.body.appendChild(link);
             link.click();
             setTimeout(function () {
@@ -310,7 +296,7 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
     // ---------- 选项卡 ----------
 
     function initTabs(page) {
-        var buttons = page.querySelectorAll('.metashark-tab');
+        var buttons = page.querySelectorAll('.douban-tab');
         var panels = page.querySelectorAll('.tabContent');
 
         each(buttons, function (button) {
@@ -442,7 +428,7 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
                 }
 
                 updateCookieInfo(page);
-                setLoginBadge(page, false, '');
+                setLoginBadge(page, 'guest', '');
             });
         }
 

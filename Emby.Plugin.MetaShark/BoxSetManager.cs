@@ -173,7 +173,7 @@ namespace Emby.Plugin.MetaShark
 
             foreach (var library in GetCollectionFolders())
             {
-                // 判断当前媒体库是否是电影，并开启了 metashark 插件
+                // 判断当前媒体库是否是电影，并开启了豆瓣元数据插件
                 var typeOptions = _libraryManager.GetLibraryOptions(library).TypeOptions;
                 if (typeOptions.FirstOrDefault(x => x.Type == "Movie" && x.MetadataFetchers.Contains(Plugin.PluginName)) == null)
                 {
@@ -255,7 +255,7 @@ namespace Emby.Plugin.MetaShark
                 return;
             }
 
-            // 判断 item 所在的媒体库是否是电影，并开启了 metashark 插件
+            // 判断 item 所在的媒体库是否是电影，并开启了豆瓣元数据插件
             var typeOptions = _libraryManager.GetLibraryOptions(movie).TypeOptions;
             if (typeOptions.FirstOrDefault(x => x.Type == "Movie" && x.MetadataFetchers.Contains(Plugin.PluginName)) == null)
             {

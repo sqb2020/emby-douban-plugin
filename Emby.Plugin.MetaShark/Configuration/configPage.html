@@ -1,11 +1,11 @@
 <div is="emby-scroller" class="view flex flex-direction-column scrollFrameY flex-grow withTabs"
     data-horizontal="false" data-forcescrollbar="true" data-centerfocus="true" data-bindheader="true"
     data-title="豆瓣元数据插件" data-helpurl="https://gitee.com/sqb_whu/emby-douban-plugin"
-    data-controller="__plugin/metasharkjs">
+    data-controller="__plugin/doubanpluginjs">
 
     <style>
         /* 自实现页签：不依赖宿主 emby-tabs 组件（其 4.10 的 CSS Anchor Positioning 对插件页不友好） */
-        .metashark-tabs-bar {
+        .douban-tabs-bar {
             display: flex;
             flex-wrap: wrap;
             gap: .5em;
@@ -13,7 +13,7 @@
         }
 
         /* 颜色一律跟随宿主主题（color: inherit），浅色/深色主题下都清晰可见 */
-        .metashark-tab {
+        .douban-tab {
             appearance: none;
             -webkit-appearance: none;
             border: 1px solid rgba(128, 128, 128, .60);
@@ -29,24 +29,25 @@
             transition: background-color .15s ease, border-color .15s ease;
         }
 
-        .metashark-tab:hover {
+        .douban-tab:hover {
             background: rgba(128, 128, 128, .18);
             border-color: rgba(128, 128, 128, .9);
         }
 
-        .metashark-tab.is-active {
+        .douban-tab.is-active {
             background: rgba(128, 128, 128, .28);
             border-color: rgba(128, 128, 128, .95);
             font-weight: 700;
         }
 
-        .metashark-tabs .tabContent:not(.is-active) {
+        .douban-tabs .tabContent:not(.is-active) {
             display: none;
         }
 
-        /* Cookie 输入框：窄框两行，等宽字体 */
+        /* Cookie 输入框：与下方「豆瓣图片代理地址」输入框同宽，两行高度，等宽字体 */
         #DoubanCookies {
-            width: 340px;
+            box-sizing: border-box !important;
+            width: 100%;
             max-width: 100%;
             height: auto;
             min-height: 0;
@@ -59,7 +60,7 @@
 
     <div class="scrollSlider flex-grow flex-direction-column padded-left padded-left-page padded-right padded-top-page padded-bottom-page settingsContainer">
 
-        <form id="MetaSharkConfigForm" class="auto-center fieldsets">
+        <form id="DoubanPluginConfigForm" class="auto-center fieldsets">
 
             <div class="verticalSection verticalSection-extrabottompadding">
                 <div class="sectionTitleContainer flex align-items-center">
@@ -73,12 +74,12 @@
                 </div>
             </div>
 
-            <div class="metashark-tabs verticalSection verticalSection-extrabottompadding">
+            <div class="douban-tabs verticalSection verticalSection-extrabottompadding">
 
-                <div class="metashark-tabs-bar" role="tablist">
-                    <button type="button" class="metashark-tab is-active" data-index="0" role="tab">豆瓣</button>
-                    <button type="button" class="metashark-tab" data-index="1" role="tab">TMDB</button>
-                    <button type="button" class="metashark-tab" data-index="2" role="tab">配置备份</button>
+                <div class="douban-tabs-bar" role="tablist">
+                    <button type="button" class="douban-tab is-active" data-index="0" role="tab">豆瓣</button>
+                    <button type="button" class="douban-tab" data-index="1" role="tab">TMDB</button>
+                    <button type="button" class="douban-tab" data-index="2" role="tab">配置备份</button>
                 </div>
 
                 <div class="tabContent is-active" data-tab-index="0">
@@ -104,17 +105,11 @@
                                 <span id="doubanLoginBadge" class="emby-button" style="font-size:.85em;">未登录</span>
                             </div>
                             <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="2"></textarea>
-                            <div class="flex align-items-center" style="margin-top:.35em;">
+                            <div class="flex align-items-center" style="margin-top:.35em;flex-wrap:wrap;">
                                 <span id="doubanCookieInfo" class="fieldDescription" style="flex:1 1 auto;margin:0;">未填写 Cookie，刮削将以游客身份进行</span>
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnCheckDoubanLogin" style="margin-left:.4em;">检查登录状态</button>
                                 <button type="button" is="emby-button" class="raised emby-button" id="btnToggleCookie" style="margin-left:.4em;">显示</button>
                                 <button type="button" is="emby-button" class="raised emby-button" id="btnClearCookie" style="margin-left:.4em;">清空</button>
-                            </div>
-                        </div>
-
-                        <div class="inputContainer">
-                            <div class="flex align-items-center">
-                                <button type="button" is="emby-button" class="raised emby-button" id="btnCheckDoubanLogin">检查登录状态</button>
-                                <span id="login_msg" class="fieldDescription" style="margin:0 0 0 .6em;display:none;"></span>
                             </div>
                         </div>
                     </fieldset>

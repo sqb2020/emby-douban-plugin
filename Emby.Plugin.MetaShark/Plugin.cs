@@ -18,11 +18,20 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <summary>
     /// Gets the provider name.
     /// </summary>
-    public const string PluginName = "MetaShark";
+    public const string PluginName = "豆瓣元数据插件";
+
+    /// <summary>
+    /// 上游插件的旧名称，仅用于迁移旧媒体库中已保存的下载器名称。
+    /// </summary>
+    public const string LegacyPluginName = "MetaShark";
 
     /// <summary>
     /// Gets the provider id.
     /// </summary>
+    /// <remarks>
+    /// 该值是写入影片 ProviderIds 的键名，升级后不能更改，
+    /// 否则已刮削的影片会丢失「元数据来源」标记。
+    /// </remarks>
     public const string ProviderId = "MetaSharkID";
 
     private readonly IServerApplicationHost _appHost;
@@ -61,19 +70,19 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             new PluginPageInfo
             {
-                Name = "metashark",
+                Name = "doubanplugin",
                 DisplayName = "豆瓣元数据插件",
                 MenuIcon = "movie",
                 MenuSection = "server",
                 EnableInMainMenu = true,
-                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.metashark.html", GetType().Namespace),
+                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.douban.html", GetType().Namespace),
             },
             // Emby 4.10 的配置页控制器脚本需要单独注册一个页面项，名称为「页面名 + js」，
             // 客户端据此向 /web/ConfigurationPage?name=xxxjs 请求脚本。
             new PluginPageInfo
             {
-                Name = "metasharkjs",
-                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.metashark.js", GetType().Namespace),
+                Name = "doubanpluginjs",
+                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.douban.js", GetType().Namespace),
             },
         };
     }

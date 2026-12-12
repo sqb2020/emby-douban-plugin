@@ -30,7 +30,8 @@ namespace Emby.Plugin.MetaShark.ScheduledTasks
         }
 
         /// <inheritdoc />
-        public string Key => $"{Plugin.PluginName}AutoCreateCollection";
+        // Key 沿用旧值，保持已有计划任务与触发器不被重建
+        public string Key => "MetaSharkAutoCreateCollection";
 
         /// <inheritdoc />
         public string Name => "扫描自动创建合集";

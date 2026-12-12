@@ -97,7 +97,7 @@ namespace Emby.Plugin.MetaShark.Controllers
         /// <param name="logManager">Emby 日志管理器。</param>
         public DoubanQrLoginService(ILogManager logManager)
         {
-            _logger = logManager.GetLogger("MetaShark.DoubanQrLogin");
+            _logger = logManager.GetLogger("DoubanPlugin.DoubanQrLogin");
             _loggerFactory = new EmbyLoggerFactory(logManager);
         }
 

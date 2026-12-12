@@ -99,7 +99,7 @@ namespace Emby.Plugin.MetaShark.Controllers
         /// <param name="logManager">Emby 日志管理器。</param>
         public ConfigImportService(ILogManager logManager)
         {
-            _logger = logManager.GetLogger("MetaShark.ConfigImport");
+            _logger = logManager.GetLogger("DoubanPlugin.ConfigImport");
             _loggerFactory = new EmbyLoggerFactory(logManager);
         }
 

@@ -1,4 +1,4 @@
-# MetaShark for Emby
+# 豆瓣元数据插件（Emby 版）
 
 [jellyfin-plugin-metashark](https://github.com/cxfksword/jellyfin-plugin-metashark) 的 **Emby 适配版**。
 影片元数据以豆瓣为主源，缺失的剧集数据由 TMDB 补全，并兼容动漫命名格式。
@@ -19,15 +19,15 @@
 1. 下载 `emby-douban-plugin_1.0.0.zip`；
 2. 解压到 Emby 的插件目录 `<emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark.dll`；
 3. 重启 Emby；
-4. 进入 `控制台 -> 插件`，确认 **MetaShark** 为 **Active** 状态。
+4. 进入 `控制台 -> 插件`，确认 **豆瓣元数据插件** 为 **Active** 状态。
 
 > 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已由 ILRepack 合并进 dll），
 > **不要**把 `bin/Release/net6.0` 下的 `MediaBrowser.*.dll` 等宿主程序集一起拷进去，否则会与 Emby 自带版本冲突。
 
 ## 使用
 
-1. `控制台 -> 媒体库`，进入任一媒体库的配置页，在**元数据下载器**中勾选 **MetaShark** 并排到第一位；
-2. `控制台 -> 插件 -> MetaShark` 打开配置页，填写**豆瓣 Cookie**（可选，但强烈建议，见下）；
+1. `控制台 -> 媒体库`，进入任一媒体库的配置页，在**元数据下载器**中勾选 **豆瓣元数据插件** 并排到第一位；
+2. `控制台 -> 插件 -> 豆瓣元数据插件` 打开配置页，填写**豆瓣 Cookie**（可选，但强烈建议，见下）；
 3. 影片库刷新元数据即可。
 
 ## 配置项说明
@@ -52,7 +52,7 @@ Emby 4.10 的前端会**缓存加载失败的配置页视图**。如果升级插
 请按 `Ctrl+F5` 强制整页刷新（或在新标签页打开），即可重建视图。
 
 同时注意：Emby 4.10 的插件配置页采用「HTML 片段 + 独立 JS 控制器」双资源机制，
-本插件已按官方 Cinema Intros 插件的同款约定实现（页面 `metashark` + 控制器 `metasharkjs`）。
+本插件已按官方 Cinema Intros 插件的同款约定实现（页面 `doubanplugin` + 控制器 `doubanpluginjs`）。
 
 ## 定时任务
 

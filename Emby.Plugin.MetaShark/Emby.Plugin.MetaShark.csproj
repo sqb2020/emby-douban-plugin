@@ -35,14 +35,14 @@
 
   <ItemGroup>
     <None Remove="Configuration\configPage.html" />
-    <None Remove="Configuration\metashark.js" />
+    <None Remove="Configuration\douban.js" />
     <!-- 资源逻辑名需与 Plugin.GetPages() 中声明的路径一致：
-         <命名空间>.Configuration.metashark.html / .metashark.js -->
+         <命名空间>.Configuration.douban.html / .douban.js -->
     <EmbeddedResource Include="Configuration\configPage.html">
-      <LogicalName>Emby.Plugin.MetaShark.Configuration.metashark.html</LogicalName>
+      <LogicalName>Emby.Plugin.MetaShark.Configuration.douban.html</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\metashark.js">
-      <LogicalName>Emby.Plugin.MetaShark.Configuration.metashark.js</LogicalName>
+    <EmbeddedResource Include="Configuration\douban.js">
+      <LogicalName>Emby.Plugin.MetaShark.Configuration.douban.js</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

@@ -39,7 +39,8 @@ namespace Emby.Plugin.MetaShark.ScheduledTasks
         public string Name => "重新刮削失败的影片";
 
         /// <inheritdoc />
-        public string Key => $"{Plugin.PluginName}RefreshMissingMetadata";
+        // Key 沿用旧值，保持已有计划任务与触发器不被重建
+        public string Key => "MetaSharkRefreshMissingMetadata";
 
         /// <inheritdoc />
         public string Description => "重新刮削之前刮削失败的影片.";
