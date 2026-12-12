@@ -41,25 +41,17 @@
 
 ## 安装
 
-### 方式一：Emby 插件仓库（推荐）
+> **Emby 4.10 没有「添加第三方插件仓库」的功能**（那是 Jellyfin 的仓库机制），本插件需要手动安装。
 
-在 Emby 中 `控制台 -> 插件 -> 仓库`，添加：
-
-```
-https://gitee.com/sqb_whu/emby-douban-plugin/raw/master/manifest.json
-```
-
-### 方式二：手动下载
-
-从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `emby-douban-plugin_1.0.0.zip`。
-
-### 安装步骤
-
-1. 下载发布包（或自行构建，见下）；
-2. 解压到 Emby 插件目录 `<Emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark.dll`；
+1. 从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `emby-douban-plugin_1.0.0.zip`（压缩包内只有 `Emby.Plugin.MetaShark.dll`）；
+2. 把 `Emby.Plugin.MetaShark.dll` 复制到 Emby 的插件目录 `<Emby 数据目录>/plugins/`
+   （Windows 默认 `%ProgramData%\Emby Server\plugins\`）；
 3. 重启 Emby；
-4. `控制台 -> 插件` 确认 **MetaShark** 为 Active；
+4. `控制台 -> 插件` 确认 **豆瓣元数据插件** 为 Active；
 5. `控制台 -> 媒体库` → 媒体库设置 → **元数据下载器**，勾选 MetaShark 并置顶。
+
+> 仓库根目录的 `manifest.json` 是 Jellyfin 仓库格式的插件元信息（名称、版本、下载地址、校验和），
+> Emby 不会读取它，仅供第三方工具或自行部署仓库时使用。
 
 > 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已通过 ILRepack 合并进 dll），无需拷贝宿主程序集。
 
