@@ -16,12 +16,12 @@
 
 ## 安装
 
-1. 下载 `metashark_emby_1.0.0.zip`；
-2. 解压到 Emby 的插件目录 `<emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark/`；
+1. 下载 `emby-douban-plugin_1.0.0.zip`；
+2. 解压到 Emby 的插件目录 `<emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark.dll`；
 3. 重启 Emby；
 4. 进入 `控制台 -> 插件`，确认 **MetaShark** 为 **Active** 状态。
 
-> 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已由 ILRepack 合并进 dll）与 `meta.json`，
+> 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已由 ILRepack 合并进 dll），
 > **不要**把 `bin/Release/net6.0` 下的 `MediaBrowser.*.dll` 等宿主程序集一起拷进去，否则会与 Emby 自带版本冲突。
 
 ## 使用

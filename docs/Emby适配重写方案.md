@@ -111,7 +111,7 @@ Emby 4.9 没有插件服务注册接口。因此：
 | Emby 工程 Debug 构建 | 通过 |
 | Emby 工程 Release 构建 | **0 错误 0 警告**（ILRepack 合并 TMDbLib/AngleSharp/RateLimiter/AnitomySharp/Newtonsoft.Json） |
 | 产物依赖 | 仅引用宿主提供的 `MediaBrowser.Controller/Model/Common`、`Emby.Naming` 与 BCL |
-| 安装包 | `Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.dll` + `meta.json`（851 KB） |
+| 安装包 | `Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.dll`（约 860 KB，依赖已 ILRepack 合并） |
 | 配置页 | 已作为嵌入资源打包（`Jellyfin.Plugin.MetaShark.Configuration.configPage.html`） |
 | Jellyfin 工程 | **未受破坏**：共享层仅做等价替换 + `#if !EMBY` 包裹；本机因缺 .NET 9 SDK 无法编译（NETSDK1045），属环境限制而非代码问题 |
 
@@ -143,7 +143,7 @@ Emby 4.9 没有插件服务注册接口。因此：
 ## 6. 交付物
 
 1. `Emby.Plugin.MetaShark/` 完整 Emby 工程（`dotnet build -c Release` 通过）；
-2. `Emby.Plugin.MetaShark/artifacts/metashark_emby_1.0.0.zip` —— 可直接解压到 Emby 的 `plugins/` 目录；
+2. `Emby.Plugin.MetaShark/artifacts/emby-douban-plugin_1.0.0.zip` —— 压缩包内只有 `Emby.Plugin.MetaShark.dll`，可直接解压到 Emby 的 `plugins/` 目录；
 3. `Emby.Plugin.MetaShark/artifacts/manifest.json` —— Emby 插件仓库格式的清单；
 4. `.github/workflows/publish-emby.yaml` —— 打 `v-emby-*` tag 自动构建发布；
 5. `Emby.Plugin.MetaShark/README.md` —— 安装、配置与差异说明；
