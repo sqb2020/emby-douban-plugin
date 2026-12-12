@@ -1,0 +1,256 @@
+<div is="emby-scroller" class="view flex flex-direction-column scrollFrameY flex-grow withTabs"
+    data-horizontal="false" data-forcescrollbar="true" data-centerfocus="true" data-bindheader="true"
+    data-title="MetaShark" data-helpurl="https://github.com/cxfksword/jellyfin-plugin-metashark"
+    data-controller="__plugin/metasharkjs">
+
+    <style>
+        /* 统一页签形态：胶囊形，选中与未选中保持一致 */
+        .emby-tabs .emby-tab-button {
+            border: none !important;
+            border-radius: 2em !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: rgba(255, 255, 255, .72) !important;
+            padding: .55em 1.4em !important;
+            margin: 0 .5em .5em 0 !important;
+        }
+
+        .emby-tabs .emby-tab-button:hover {
+            background: rgba(255, 255, 255, .10) !important;
+            color: #fff !important;
+        }
+
+        .emby-tabs .emby-tab-button.emby-tab-button-active {
+            background: rgba(255, 255, 255, .18) !important;
+            color: #fff !important;
+        }
+    </style>
+
+    <div class="scrollSlider flex-grow flex-direction-column padded-left padded-left-page padded-right padded-top-page padded-bottom-page settingsContainer">
+
+        <form id="MetaSharkConfigForm" class="auto-center fieldsets">
+
+            <div class="verticalSection verticalSection-extrabottompadding">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle">MetaShark</h2>
+                    <span id="current_version" name="current_version" class="emby-button"></span>
+                </div>
+                <div class="fieldDescription">
+                    Emby 豆瓣元数据插件：影片信息以<strong>豆瓣</strong>为主源，缺失的剧集数据由 <strong>TMDB</strong> 补全。
+                    <a is="emby-linkbutton" class="button-link" href="https://github.com/cxfksword/jellyfin-plugin-metashark" target="_blank">源码</a>
+                </div>
+            </div>
+
+            <div is="emby-tabs" class="emby-tabs verticalSection verticalSection-extrabottompadding">
+
+                <div class="emby-tabs-slider">
+                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="0">豆瓣</button>
+                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="1">TMDB</button>
+                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="2">配置备份</button>
+                </div>
+
+                <div class="tabContent is-active" data-tab-index="0">
+                    <fieldset>
+                        <legend>账号</legend>
+
+                        <div class="inputContainer">
+                            <button type="button" is="emby-button" class="raised block emby-button" id="btnDoubanQrLogin">用豆瓣 App 扫码登录</button>
+                            <div class="fieldDescription">
+                                由插件服务端完成登录，扫码成功后 Cookie 会自动写入下方输入框，无需手工从浏览器复制。
+                                需要先在手机上安装豆瓣 App 并登录。
+                            </div>
+                            <div id="doubanQrArea" style="display:none;text-align:center;margin-top:1em;">
+                                <img id="doubanQrImage" alt="豆瓣登录二维码"
+                                    style="width:200px;height:200px;background:#fff;padding:8px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);" />
+                                <div class="fieldDescription" id="doubanQrMsg">请使用豆瓣 App 扫描二维码</div>
+                            </div>
+                        </div>
+
+                        <div class="inputContainer">
+                            <div class="flex align-items-center" style="margin-bottom:.35em;">
+                                <label class="inputLabel inputLabelUnfocused" for="DoubanCookies" style="flex:1 1 auto;margin:0;">豆瓣 Cookie</label>
+                                <span id="doubanLoginBadge" class="emby-button" style="font-size:.85em;">未登录</span>
+                            </div>
+                            <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="4"
+                                style="font-family:Consolas,Menlo,monospace;font-size:.85em;line-height:1.4;"></textarea>
+                            <div class="flex align-items-center" style="margin-top:.35em;">
+                                <span id="doubanCookieInfo" class="fieldDescription" style="flex:1 1 auto;margin:0;">未填写 Cookie，刮削将以游客身份进行</span>
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnToggleCookie" style="margin-left:.4em;">显示</button>
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnClearCookie" style="margin-left:.4em;">清空</button>
+                            </div>
+                        </div>
+
+                        <div class="inputContainer">
+                            <div class="flex align-items-center">
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnCheckDoubanLogin">检查登录状态</button>
+                                <span id="login_msg" class="fieldDescription" style="margin:0 0 0 .6em;display:none;"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>抓取选项</legend>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableDoubanAvoidRiskControl" />
+                                <span>开启防封禁</span>
+                            </label>
+                            <div class="fieldDescription">优先使用 suggest 接口取数，减少对搜索页的访问，降低被封 IP 概率。</div>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableDoubanLargePoster" />
+                                <span>海报使用大图</span>
+                            </label>
+                            <div class="fieldDescription">竖版海报使用豆瓣原图，清晰度更高但体积更大。</div>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableDoubanBackdropRaw" />
+                                <span>背景图使用原图</span>
+                            </label>
+                        </div>
+
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabel-float inputLabelUnfocused" for="DoubanImageProxyBaseUrl">豆瓣图片代理地址</label>
+                            <input is="emby-input" type="text" id="DoubanImageProxyBaseUrl" name="DoubanImageProxyBaseUrl" />
+                            <div class="fieldDescription">
+                                填写 Emby 对外可访问的地址，例如 <code>https://emby.example.com</code>。
+                                Emby 无法自动取到请求来源地址，反向代理 / 容器 / 远程访问部署时必须填写，否则图片与头像无法显示。
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="tabContent" data-tab-index="1">
+                    <fieldset>
+                        <legend>启用项</legend>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdb" />
+                                <span>启用 TMDB 元数据</span>
+                            </label>
+                            <div class="fieldDescription">关闭后不会从 TMDB 获取任何数据（豆瓣主流程不受影响）。</div>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbSearch" />
+                                <span>显示 TMDB 搜索结果</span>
+                            </label>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbMatch" />
+                                <span>自动匹配 TMDB</span>
+                            </label>
+                            <div class="fieldDescription">豆瓣匹配失败时，用标题与年份去 TMDB 反查。</div>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbBackdrop" />
+                                <span>获取 TMDB 背景图</span>
+                            </label>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbLogo" />
+                                <span>获取 TMDB 商标</span>
+                            </label>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbOfficialRating" />
+                                <span>获取 TMDB 分级信息</span>
+                            </label>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbAdult" />
+                                <span>启用成人内容</span>
+                            </label>
+                        </div>
+
+                        <div class="toggleContainer">
+                            <label>
+                                <input type="checkbox" is="emby-toggle" id="EnableTmdbCollection" />
+                                <span>根据电影系列自动创建合集</span>
+                            </label>
+                            <div class="fieldDescription">依据 TMDB 合集信息自动在媒体库中创建合集。</div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>连接与代理</legend>
+
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabel-float inputLabelUnfocused" for="TmdbApiKey">TMDB API Key</label>
+                            <input is="emby-input" type="text" id="TmdbApiKey" name="TmdbApiKey" />
+                        </div>
+
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabel-float inputLabelUnfocused" for="TmdbHost">TMDB 主机地址</label>
+                            <input is="emby-input" type="text" id="TmdbHost" name="TmdbHost" />
+                            <div class="fieldDescription">留空使用官方地址；自建镜像可填自己的域名。</div>
+                        </div>
+
+                        <div class="inputContainer">
+                            <label class="selectLabel" for="TmdbProxyType">API 代理服务器</label>
+                            <select is="emby-select" id="TmdbProxyType" name="TmdbProxyType" class="emby-select">
+                                <option value="">禁用</option>
+                                <option value="http">HTTP</option>
+                                <option value="https">HTTPS</option>
+                                <option value="socks5">Socks5</option>
+                            </select>
+                        </div>
+
+                        <div class="inputContainer" id="proxyHostContainer">
+                            <label class="inputLabel inputLabel-float inputLabelUnfocused" for="TmdbProxyHost">代理主机</label>
+                            <input is="emby-input" type="text" id="TmdbProxyHost" name="TmdbProxyHost" />
+                        </div>
+
+                        <div class="inputContainer" id="proxyPortContainer">
+                            <label class="inputLabel inputLabel-float inputLabelUnfocused" for="TmdbProxyPort">代理端口</label>
+                            <input is="emby-input" type="number" id="TmdbProxyPort" name="TmdbProxyPort" />
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="tabContent" data-tab-index="2">
+                    <fieldset>
+                        <legend>导出 / 导入</legend>
+
+                        <div class="inputContainer">
+                            <div class="flex align-items-center">
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnExportConfig">导出配置</button>
+                                <button type="button" is="emby-button" class="raised emby-button" id="btnImportConfig" style="margin-left:.5em;">导入配置</button>
+                                <input type="file" id="fileImportConfig" accept="application/json,.json" style="display:none;" />
+                            </div>
+                            <div class="fieldDescription">
+                                导出的 JSON 包含插件全部配置项与豆瓣 Cookie，可直接在另一台设备上导入，
+                                导入后立即生效，无需重启 Emby。
+                            </div>
+                            <div class="fieldDescription" style="color:#e6a23c;">
+                                注意：导出文件含有豆瓣 Cookie 等敏感信息，请勿分享给他人。
+                            </div>
+                            <div id="transferMsg" class="fieldDescription" style="display:none;"></div>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+
+            <div>
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>保存</span></button>
+            </div>
+        </form>
+    </div>
+</div>

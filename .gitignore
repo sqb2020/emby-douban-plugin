@@ -1,0 +1,22 @@
+# 构建产物
+bin/
+obj/
+artifacts/
+*.dll
+*.pdb
+*.zip
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.bak
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# 早期占位文件（已并入 metashark.js）
+Emby.Plugin.MetaShark/Configuration/configPage.js

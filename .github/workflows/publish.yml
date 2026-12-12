@@ -1,0 +1,26 @@
+name: Build & Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - name: Build
+        run: |
+          dotnet build Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.csproj -c Release -p:Version=${GITHUB_REF_NAME#v}
+          mkdir -p artifacts/Emby.Plugin.MetaShark
+          cp Emby.Plugin.MetaShark/bin/Release/net6.0/Emby.Plugin.MetaShark.dll artifacts/Emby.Plugin.MetaShark/
+          cd artifacts && zip -r ../metashark_emby.zip Emby.Plugin.MetaShark
+      - uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ./artifacts/metashark_emby.zip
+          tag: ${{ github.ref }}
+          overwrite: true
