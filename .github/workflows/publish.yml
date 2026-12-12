@@ -17,10 +17,10 @@ jobs:
           dotnet build Emby.Plugin.MetaShark/Emby.Plugin.MetaShark.csproj -c Release -p:Version=${GITHUB_REF_NAME#v}
           mkdir -p artifacts/Emby.Plugin.MetaShark
           cp Emby.Plugin.MetaShark/bin/Release/net6.0/Emby.Plugin.MetaShark.dll artifacts/Emby.Plugin.MetaShark/
-          cd artifacts && zip -r ../metashark_emby.zip Emby.Plugin.MetaShark
+          cd artifacts && zip -r ../emby-douban-plugin.zip Emby.Plugin.MetaShark
       - uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ./artifacts/metashark_emby.zip
+          file: ./artifacts/emby-douban-plugin.zip
           tag: ${{ github.ref }}
           overwrite: true

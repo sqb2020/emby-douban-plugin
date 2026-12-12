@@ -12,41 +12,44 @@
             margin: 0 0 1.2em 0;
         }
 
+        /* 颜色一律跟随宿主主题（color: inherit），浅色/深色主题下都清晰可见 */
         .metashark-tab {
             appearance: none;
             -webkit-appearance: none;
-            border: 1px solid rgba(255, 255, 255, .28);
+            border: 1px solid rgba(128, 128, 128, .60);
             background: transparent;
-            color: rgba(255, 255, 255, .78);
+            color: inherit;
             border-radius: 2em;
-            padding: .5em 1.5em;
+            padding: .45em 1.4em;
             font-size: 1em;
             font-weight: 600;
             font-family: inherit;
             line-height: 1.5;
             cursor: pointer;
-            transition: background-color .15s ease, color .15s ease;
+            transition: background-color .15s ease, border-color .15s ease;
         }
 
         .metashark-tab:hover {
-            background: rgba(255, 255, 255, .10);
-            color: #fff;
+            background: rgba(128, 128, 128, .18);
+            border-color: rgba(128, 128, 128, .9);
         }
 
         .metashark-tab.is-active {
-            background: rgba(255, 255, 255, .20);
-            border-color: transparent;
-            color: #fff;
+            background: rgba(128, 128, 128, .28);
+            border-color: rgba(128, 128, 128, .95);
+            font-weight: 700;
         }
 
         .metashark-tabs .tabContent:not(.is-active) {
             display: none;
         }
 
-        /* Cookie 输入框：加宽加高，等宽字体 */
+        /* Cookie 输入框：窄框两行，等宽字体 */
         #DoubanCookies {
-            width: 100%;
-            min-height: 130px;
+            width: 340px;
+            max-width: 100%;
+            height: auto;
+            min-height: 0;
             resize: vertical;
             font-family: Consolas, Menlo, "Courier New", monospace;
             font-size: .85em;
@@ -100,7 +103,7 @@
                                 <label class="inputLabel inputLabelUnfocused" for="DoubanCookies" style="flex:1 1 auto;margin:0;">豆瓣 Cookie</label>
                                 <span id="doubanLoginBadge" class="emby-button" style="font-size:.85em;">未登录</span>
                             </div>
-                            <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="7"></textarea>
+                            <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="2"></textarea>
                             <div class="flex align-items-center" style="margin-top:.35em;">
                                 <span id="doubanCookieInfo" class="fieldDescription" style="flex:1 1 auto;margin:0;">未填写 Cookie，刮削将以游客身份进行</span>
                                 <button type="button" is="emby-button" class="raised emby-button" id="btnToggleCookie" style="margin-left:.4em;">显示</button>

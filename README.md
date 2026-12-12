@@ -5,8 +5,6 @@
 >
 > 原作者与版权：cxfksword ｜ 本仓库改造作者：sqb_whu ｜ 许可：GPL-3.0（见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)）
 
-![logo](doc/logo.png)
-
 ## 这是什么
 
 一个给 **Emby** 用的元数据插件：**影片信息以豆瓣为主源**，缺失的剧集数据（分集剧照、集数、简介等）
@@ -36,7 +34,7 @@
 | 5 | **命名库差异** | Emby 4.9 的命名库 API 与 Jellyfin 不同，`NameParser` 按 Emby 重写，季目录解析改为自实现 |
 | 6 | **扫码登录**（新） | 走豆瓣 `/j/mobile/login/qrlogin_code` 与 `qrlogin_status` 接口，服务端代登录并自动写入 Cookie |
 | 7 | **配置导出/导入**（新） | 新增 `ConfigImport` 接口，服务端合并配置并立即刷新 Cookie |
-| 8 | **配置页 UI**（新） | 拆成「豆瓣 / TMDB / 配置备份」三个页签，Cookie 掩码显示加登录状态徽标，页签统一为胶囊形 |
+| 8 | **配置页 UI**（新） | 拆成「豆瓣 / TMDB / 配置备份」三个页签（自绘胶囊页签，跟随宿主明暗主题），Cookie 掩码显示加登录状态徽标 |
 | 9 | **剧集目录名兜底** | 目录名形如 `Season 1` / `S01` / `第一季` 时改用上级目录名检索，避免匹配到无关作品 |
 | 10 | **合集分组方式** | Emby 无 `CollectionName` 字段，改按 TMDB 合集 ID 分组 |
 | 11 | **自包含** | 抓取层、模型、工具内联进本仓库，不再跨工程链接上游 Jellyfin 工程 |
@@ -53,17 +51,17 @@ https://gitee.com/sqb_whu/emby-douban-plugin/raw/master/manifest.json
 
 ### 方式二：手动下载
 
-从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `metashark_emby_1.0.0.zip`。
+从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `emby-douban-plugin_1.0.0.zip`。
 
 ### 安装步骤
 
 1. 下载发布包（或自行构建，见下）；
-2. 解压到 Emby 插件目录 `<Emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark/`；
+2. 解压到 Emby 插件目录 `<Emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark.dll`；
 3. 重启 Emby；
 4. `控制台 -> 插件` 确认 **MetaShark** 为 Active；
 5. `控制台 -> 媒体库` → 媒体库设置 → **元数据下载器**，勾选 MetaShark 并置顶。
 
-> 安装包内只有 `Emby.Plugin.MetaShark.dll` 与 `meta.json`，宿主程序集不要一起拷贝。
+> 安装包内只有 `Emby.Plugin.MetaShark.dll`（依赖已通过 ILRepack 合并进 dll），无需拷贝宿主程序集。
 
 ## 使用
 
@@ -88,7 +86,7 @@ https://gitee.com/sqb_whu/emby-douban-plugin/raw/master/manifest.json
 ./build.ps1
 ```
 
-产物在 `artifacts/metashark_emby_<版本>.zip`。
+产物在 `artifacts/emby-douban-plugin_<版本>.zip`，压缩包内只有 `Emby.Plugin.MetaShark.dll`。
 
 ## 目录结构
 
@@ -102,7 +100,6 @@ emby-douban-plugin/
 │  ├─ Controllers/             # 图片代理、扫码登录、配置导入
 │  ├─ Configuration/           # 配置页 HTML 与 JS
 │  └─ ScheduledTasks/          # 定时任务
-├─ doc/                        # logo 与文档
 └─ docs/                       # 适配方案与实施记录
 ```
 
