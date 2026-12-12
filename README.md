@@ -43,6 +43,20 @@
 
 ## 安装
 
+### 方式一：Emby 插件仓库（推荐）
+
+在 Emby 中 `控制台 -> 插件 -> 仓库`，添加：
+
+```
+https://gitee.com/sqb_whu/emby-douban-plugin/raw/master/manifest.json
+```
+
+### 方式二：手动下载
+
+从 [Releases](https://gitee.com/sqb_whu/emby-douban-plugin/releases) 下载 `metashark_emby_1.0.0.zip`。
+
+### 安装步骤
+
 1. 下载发布包（或自行构建，见下）；
 2. 解压到 Emby 插件目录 `<Emby 数据目录>/plugins/`，得到 `plugins/Emby.Plugin.MetaShark/`；
 3. 重启 Emby；
