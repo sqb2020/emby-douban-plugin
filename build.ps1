@@ -19,10 +19,10 @@ Copy-Item (Join-Path $root 'Emby.Plugin.MetaShark\bin\Release\net6.0\Emby.Plugin
 $meta = [ordered]@{
     category = 'Metadata'
     changelog = 'Emby 豆瓣元数据插件：豆瓣为主源，TMDB 补全；支持扫码登录与配置导入导出。'
-    description = 'Emby 豆瓣元数据插件，影片信息从豆瓣获取，并由 TMDB 补全缺失的剧集数据。'
+    description = '豆瓣元数据插件：影片信息以豆瓣为主源，缺失的剧集数据由 TMDB 补全；支持豆瓣 App 扫码登录与配置导入导出。'
     guid = '3e0b7a42-9c15-4f8d-a6b2-71d9c4e85f30'
     name = 'MetaShark'
-    overview = 'Emby 豆瓣元数据插件'
+    overview = '豆瓣元数据插件（MetaShark for Emby）'
     owner = 'sqb_whu'
     targetAbi = '4.10.0.0'
     timestamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')

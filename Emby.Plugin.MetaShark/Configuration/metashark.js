@@ -310,7 +310,7 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
     // ---------- 选项卡 ----------
 
     function initTabs(page) {
-        var buttons = page.querySelectorAll('.emby-tab-button');
+        var buttons = page.querySelectorAll('.metashark-tab');
         var panels = page.querySelectorAll('.tabContent');
 
         each(buttons, function (button) {
@@ -318,10 +318,10 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
                 var index = button.getAttribute('data-index');
 
                 each(buttons, function (item) {
-                    item.classList.remove('emby-tab-button-active');
+                    item.classList.remove('is-active');
                 });
 
-                button.classList.add('emby-tab-button-active');
+                button.classList.add('is-active');
 
                 each(panels, function (panel) {
                     if (panel.getAttribute('data-tab-index') === index) {
@@ -335,7 +335,7 @@ define(['baseView', 'loading', 'globalize', 'emby-linkbutton', 'emby-checkbox', 
 
         // 默认选中第一个
         if (buttons.length) {
-            buttons[0].classList.add('emby-tab-button-active');
+            buttons[0].classList.add('is-active');
         }
     }
 

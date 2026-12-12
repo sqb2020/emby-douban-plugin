@@ -41,7 +41,10 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <inheritdoc />
-    public override string Name => PluginName;
+    public override string Name => "豆瓣元数据插件";
+
+    /// <inheritdoc />
+    public override string Description => "豆瓣为主源的 Emby 元数据插件，缺失的剧集数据由 TMDB 补全。支持豆瓣 App 扫码登录与配置导入导出。";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("3E0B7A42-9C15-4F8D-A6B2-71D9C4E85F30");
@@ -59,8 +62,8 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = "metashark",
-                DisplayName = "MetaShark（豆瓣元数据）",
-                MenuIcon = "theaters",
+                DisplayName = "豆瓣元数据插件",
+                MenuIcon = "movie",
                 MenuSection = "server",
                 EnableInMainMenu = true,
                 EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.metashark.html", GetType().Namespace),

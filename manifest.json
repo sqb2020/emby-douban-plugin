@@ -2,8 +2,8 @@
   {
     "guid": "3e0b7a42-9c15-4f8d-a6b2-71d9c4e85f30",
     "name": "MetaShark",
-    "description": "Emby 豆瓣元数据插件，影片信息从豆瓣获取，并由 TMDB 补全缺失的剧集数据。支持豆瓣 App 扫码登录。",
-    "overview": "Emby 豆瓣元数据插件",
+    "description": "豆瓣元数据插件：影片信息以豆瓣为主源，缺失的剧集数据由 TMDB 补全。支持豆瓣 App 扫码登录与配置导入导出。",
+    "overview": "豆瓣元数据插件（MetaShark for Emby）",
     "owner": "sqb_whu",
     "category": "Metadata",
     "imageUrl": "https://gitee.com/sqb_whu/emby-douban-plugin/raw/master/doc/logo.png",

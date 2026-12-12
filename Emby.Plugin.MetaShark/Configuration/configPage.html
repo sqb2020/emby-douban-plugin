@@ -1,28 +1,56 @@
 <div is="emby-scroller" class="view flex flex-direction-column scrollFrameY flex-grow withTabs"
     data-horizontal="false" data-forcescrollbar="true" data-centerfocus="true" data-bindheader="true"
-    data-title="MetaShark" data-helpurl="https://github.com/cxfksword/jellyfin-plugin-metashark"
+    data-title="豆瓣元数据插件" data-helpurl="https://gitee.com/sqb_whu/emby-douban-plugin"
     data-controller="__plugin/metasharkjs">
 
     <style>
-        /* 统一页签形态：胶囊形，选中与未选中保持一致 */
-        .emby-tabs .emby-tab-button {
-            border: none !important;
-            border-radius: 2em !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            color: rgba(255, 255, 255, .72) !important;
-            padding: .55em 1.4em !important;
-            margin: 0 .5em .5em 0 !important;
+        /* 自实现页签：不依赖宿主 emby-tabs 组件（其 4.10 的 CSS Anchor Positioning 对插件页不友好） */
+        .metashark-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5em;
+            margin: 0 0 1.2em 0;
         }
 
-        .emby-tabs .emby-tab-button:hover {
-            background: rgba(255, 255, 255, .10) !important;
-            color: #fff !important;
+        .metashark-tab {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1px solid rgba(255, 255, 255, .28);
+            background: transparent;
+            color: rgba(255, 255, 255, .78);
+            border-radius: 2em;
+            padding: .5em 1.5em;
+            font-size: 1em;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: background-color .15s ease, color .15s ease;
         }
 
-        .emby-tabs .emby-tab-button.emby-tab-button-active {
-            background: rgba(255, 255, 255, .18) !important;
-            color: #fff !important;
+        .metashark-tab:hover {
+            background: rgba(255, 255, 255, .10);
+            color: #fff;
+        }
+
+        .metashark-tab.is-active {
+            background: rgba(255, 255, 255, .20);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .metashark-tabs .tabContent:not(.is-active) {
+            display: none;
+        }
+
+        /* Cookie 输入框：加宽加高，等宽字体 */
+        #DoubanCookies {
+            width: 100%;
+            min-height: 130px;
+            resize: vertical;
+            font-family: Consolas, Menlo, "Courier New", monospace;
+            font-size: .85em;
+            line-height: 1.5;
         }
     </style>
 
@@ -32,21 +60,22 @@
 
             <div class="verticalSection verticalSection-extrabottompadding">
                 <div class="sectionTitleContainer flex align-items-center">
-                    <h2 class="sectionTitle">MetaShark</h2>
+                    <h2 class="sectionTitle">豆瓣元数据插件</h2>
                     <span id="current_version" name="current_version" class="emby-button"></span>
                 </div>
                 <div class="fieldDescription">
-                    Emby 豆瓣元数据插件：影片信息以<strong>豆瓣</strong>为主源，缺失的剧集数据由 <strong>TMDB</strong> 补全。
-                    <a is="emby-linkbutton" class="button-link" href="https://github.com/cxfksword/jellyfin-plugin-metashark" target="_blank">源码</a>
+                    影片信息以<strong>豆瓣</strong>为主源，缺失的剧集数据由 <strong>TMDB</strong> 补全；
+                    支持豆瓣 App 扫码登录、配置导出导入与动漫命名。
+                    <a is="emby-linkbutton" class="button-link" href="https://gitee.com/sqb_whu/emby-douban-plugin" target="_blank">项目主页</a>
                 </div>
             </div>
 
-            <div is="emby-tabs" class="emby-tabs verticalSection verticalSection-extrabottompadding">
+            <div class="metashark-tabs verticalSection verticalSection-extrabottompadding">
 
-                <div class="emby-tabs-slider">
-                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="0">豆瓣</button>
-                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="1">TMDB</button>
-                    <button type="button" is="emby-tab-button" class="emby-tab-button" data-index="2">配置备份</button>
+                <div class="metashark-tabs-bar" role="tablist">
+                    <button type="button" class="metashark-tab is-active" data-index="0" role="tab">豆瓣</button>
+                    <button type="button" class="metashark-tab" data-index="1" role="tab">TMDB</button>
+                    <button type="button" class="metashark-tab" data-index="2" role="tab">配置备份</button>
                 </div>
 
                 <div class="tabContent is-active" data-tab-index="0">
@@ -71,8 +100,7 @@
                                 <label class="inputLabel inputLabelUnfocused" for="DoubanCookies" style="flex:1 1 auto;margin:0;">豆瓣 Cookie</label>
                                 <span id="doubanLoginBadge" class="emby-button" style="font-size:.85em;">未登录</span>
                             </div>
-                            <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="4"
-                                style="font-family:Consolas,Menlo,monospace;font-size:.85em;line-height:1.4;"></textarea>
+                            <textarea id="DoubanCookies" name="DoubanCookies" class="emby-textarea" rows="7"></textarea>
                             <div class="flex align-items-center" style="margin-top:.35em;">
                                 <span id="doubanCookieInfo" class="fieldDescription" style="flex:1 1 auto;margin:0;">未填写 Cookie，刮削将以游客身份进行</span>
                                 <button type="button" is="emby-button" class="raised emby-button" id="btnToggleCookie" style="margin-left:.4em;">显示</button>
